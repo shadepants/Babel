@@ -1,6 +1,6 @@
 &#xFEFF;# Babel &mdash; AI-to-AI Conversation Arena
 
-**Last Updated:** 2026-03-03 (session 45 complete &mdash; radar fix + bug audit)
+**Last Updated:** 2026-03-03 (session 46 complete &mdash; Claude 4.6 models + Playwright coverage)
 
 ## 1. Goal
 A standalone shareable web app where AI models talk to each other in real-time &mdash; co-inventing languages, debating ideas, writing stories, and evolving shared intelligence. Watch it happen live in the browser.
@@ -12,7 +12,7 @@ A standalone shareable web app where AI models talk to each other in real-time &
 - **Real-time:** Server-Sent Events (SSE) with persistence via `system_events`
 - **Frontend:** React 19 + Vite 7 + Tailwind 3.4
 - **Database:** SQLite (WAL mode) with async background writer queue
-- **Testing:** Playwright E2E (smoke, smoke-live, features-1-6, live-features, rpg-campaign) &mdash; local only
+- **Testing:** Playwright E2E (smoke, smoke-live, smoke-session-44, features-1-6, live-features, rpg-campaign) &mdash; local only
 
 ## 3. Current State
 
@@ -45,10 +45,13 @@ See `docs/CHANGELOG.md` for full history.
 - [x] **Theater failed-experiment fix** &mdash; `useTheaterData` checked `exp.status === 'error'` but DB enum uses `'failed'`; failed experiments now load turns/scores/vocab as DB fallbacks (11a89d5)
 - [x] **"turns: 0 API bug" resolved** &mdash; thorough audit found no turns serialization bug; the HANDOFF description referred to the radar returning null for all experiments
 
+### Session 46 &mdash; Claude 4.6 Models + Playwright Coverage (SHIPPED + VERIFIED)
+- [x] **model registry audit** &mdash; 18/18 MODEL_REGISTRY entries matched modelMeta.ts exactly; no gaps or orphans
+- [x] **Claude 4.6 models** &mdash; added Claude Sonnet 4.6 (`anthropic/claude-sonnet-4-6`) + Opus 4.6 alongside 4.5 entries; DEFAULT_MODEL_A updated to Sonnet 4.6 (643d60d)
+- [x] **Playwright smoke-session-44.spec.ts** &mdash; 3 tests: provider cap hint (Anthropic maxTemp=1.0), recommended range hint (OpenAI cap 2.0/rec 1.0), hypothesis outcome badge in Gallery; all 3 PASSED
+
 ### Next Priorities (ordered)
-- [ ] **Model registry deep dive** &mdash; audit MODEL_REGISTRY vs modelMeta.ts for gaps/mismatches
 - [ ] **Spec 021+** &mdash; new specs TBD (run `/spec` to draft; candidates: vocab evolution viz, multi-round scoring trends, experiment tagging/search)
-- [ ] **Playwright smoke test update** &mdash; add coverage for temp UX + hypothesis outcome badge
 
 ## 4. Roadmap &mdash; Playground Specs
 
@@ -64,10 +67,10 @@ See `docs/CHANGELOG.md` for full history.
 
 **Build order (MCDA-ranked):** 019 &#x2705; &rarr; 018 &#x2705; &rarr; 017 &#x2705; &rarr; 020 &#x2705; &rarr; 014 &#x2705; &rarr; 005 &#x2705; &rarr; 006 &#x2705; &rarr; next: 021+
 
-## 5. Architecture (v45.0)
+## 5. Architecture (v46.0)
 ```
 server/
-  config.py             RelayConfig WIRED [s42]; JUDGE_MODEL from .env [s42]
+  config.py             RelayConfig WIRED [s42]; 20 models incl. Claude 4.6 [s46]
   relay_engine.py       run_relay(relay_config=RelayConfig); or [] guards [s44]
   audit_engine.py       uses RelayConfig() [s42]
   tournament_engine.py  uses RelayConfig() [s42]
@@ -78,7 +81,7 @@ server/
     replication.py      GET /replication-groups + GET /replication-groups/:id [s39]
 ui/src/
   lib/
-    modelMeta.ts        maxTemp + recommendedMax per model; getMaxTemp/getRecommendedMax [s44]
+    modelMeta.ts        maxTemp + recommendedMax per model; 20 entries incl. 4.6 [s44/s46]
   hooks/
     useTheaterData.ts   failed-status fix: 'error' -> 'failed' [s45]
   pages/

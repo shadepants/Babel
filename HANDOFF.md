@@ -1,40 +1,42 @@
-# Babel &mdash; Session 45 Handoff
+# Babel -- Session 46 Handoff
 
 **Last Updated:** 2026-03-03
 **Agent:** Claude Sonnet 4.6
 
 ## What Changed This Session
 
-### Bugs Fixed (commit 11a89d5)
+### Model Registry Audit (no commit needed)
+- [x] Cross-referenced all 18 MODEL_REGISTRY entries against MODEL_META -- perfect 1:1 sync, no gaps, no orphans
+- Temperature values verified: Anthropic maxTemp=1.0; Google/OpenAI maxTemp=2.0 rec=1.0; DeepSeek chat rec=1.5; Mistral/Qwen rec=0.7
 
-- [x] **Radar chart always returned null** (`server/db.py`)
-  - `get_model_radar_stats` built and normalized a 2-entry `entries` list across ~120 lines, then fell off the end without a `return` statement
-  - Every call to `GET /api/experiments/{id}/radar` returned `{"models": null}`
-  - Analytics radar chart was silently empty for ALL experiments, forever
-  - Fix: added `return entries` at line 1599
+### Claude 4.6 Models Added (commit 643d60d)
+- [x] `Claude Sonnet 4.6` -> `anthropic/claude-sonnet-4-6` added to MODEL_REGISTRY + MODEL_META (tier A)
+- [x] `Claude Opus 4.6` -> `anthropic/claude-opus-4-6` added to MODEL_REGISTRY + MODEL_META (tier S)
+- [x] 4.5 entries kept alongside 4.6 (users can choose either version)
+- [x] DEFAULT_MODEL_A updated from claude-sonnet-4-5-20250929 to claude-sonnet-4-6
+- Registry now has 20 models (was 18)
 
-- [x] **Theater failed-experiment DB fallback never triggered** (`ui/src/hooks/useTheaterData.ts`)
-  - Status guard checked `exp.status === 'error'` but DB enum only has `'failed'`
-  - Failed experiments opened Theater with empty turns/scores/vocab (no DB fallback loaded)
-  - Fix: changed `'error'` to `'failed'`
-
-### Bug Audit
-The HANDOFF-described "turns: 0 API bug" was investigated thoroughly:
-- `GET /api/experiments/{id}` returns experiment metadata only &mdash; no `turns` field exists or was ever in `ExperimentRecord`; `rounds_completed` is always written atomically
-- `GET /api/experiments/{id}/turns` uses a direct `SELECT * FROM turns WHERE experiment_id = ?` &mdash; nothing wrong
-- The HANDOFF description was the radar returning `null` (manifesting as empty/zero charts)
+### Playwright Smoke Tests Added (commit 643d60d)
+- [x] `ui/e2e/smoke-session-44.spec.ts` -- 3 new tests, all PASSED:
+  - Test 7: provider cap hint (`// provider cap: max 1`) visible for Anthropic model slot
+  - Test 8: recommended range hint (`// recommended: 0 - 1`) visible for OpenAI model slot
+  - Test 9: hypothesis outcome badge (CONFIRMED/REFUTED/INCONCLUSIVE/pending) in Gallery
 
 ## Verification Status
 
 | Check | Status | Notes |
 |-------|--------|-------|
-| `GET /api/experiments/0705fca818b7/radar` | PASSED | Returns `{"models": [...]}` with 2 entries, normalized 0-1 |
-| TypeScript compile (`tsc --noEmit`) | PASSED | No errors |
-| Backend startup | PASSED | No errors on uvicorn start |
-| Frontend startup | PASSED | No Vite errors |
+| TypeScript compile (`tsc --noEmit`) | PASSED | No errors after modelMeta.ts update |
+| `/api/relay/models` 4.6 entries | PASSED | Both claude-sonnet-4-6 and claude-opus-4-6 in response |
+| Configure/conlang provider cap hint | PASSED | Screenshot confirmed amber `// provider cap: max 1` visible |
+| Configure/conlang recommended hint | PASSED | Screenshot confirmed `// recommended: 0 - 1` for GPT-4.1 slot |
+| Playwright smoke-session-44 (3 tests) | PASSED | All 3 passed in 16s + 8s |
+| Backend startup | PASSED | No errors after restart |
 
 ## Next Steps
 
-1. **Model registry deep dive** (~45 min) &mdash; audit `MODEL_REGISTRY` in `config.py` against `modelMeta.ts`; check for models in one but not the other, verify `maxTemp`/`recommendedMax` accuracy, ensure display names match `get_display_name()`
-2. **Spec 021+ design** (~1 hr) &mdash; run `/spec` to draft next feature; candidates: vocabulary evolution visualization, multi-round scoring trends, experiment tagging/search in Gallery
-3. **Playwright smoke test update** (~30 min) &mdash; add coverage for temp UX provider cap hint + hypothesis outcome badge in Gallery
+1. **Spec 021+ design** -- run `/spec` to draft next feature; candidates:
+   - Vocabulary evolution visualization (track word invention across rounds)
+   - Multi-round scoring trends (line chart of per-turn scores over time)
+   - Experiment tagging/search in Gallery (filter by tag, hypothesis, preset)
+2. **Playwright above-recommended warning test** -- the third temp UX hint (amber "above recommended range" when temp > recommendedMax) was not tested; requires slider interaction

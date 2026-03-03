@@ -19,7 +19,7 @@ load_dotenv(_PROJECT_ROOT / ".env")
 
 # -- Defaults ----------------------------------------------------------------
 
-DEFAULT_MODEL_A = "anthropic/claude-sonnet-4-5-20250929"
+DEFAULT_MODEL_A = "anthropic/claude-sonnet-4-6"
 DEFAULT_MODEL_B = "gemini/gemini-2.5-flash"
 
 DEFAULT_SEED = (
@@ -236,6 +236,8 @@ MODEL_REGISTRY: dict[str, str] = {
     "Claude Haiku 4.5":    "anthropic/claude-haiku-4-5-20251001",
     "Claude Sonnet 4.5":   "anthropic/claude-sonnet-4-5-20250929",
     "Claude Opus 4.5":     "anthropic/claude-opus-4-5-20251101",
+    "Claude Sonnet 4.6":   "anthropic/claude-sonnet-4-6",
+    "Claude Opus 4.6":     "anthropic/claude-opus-4-6",
     # -- Google ----------------------------------------------------------
     "Gemini Flash":        "gemini/gemini-2.5-flash",
     "Gemini Flash Lite":   "gemini/gemini-2.5-flash-lite",   # 1000 RPD free, lower latency

@@ -17,6 +17,8 @@ export const MODEL_META: Record<string, ModelMeta> = {
   'anthropic/claude-haiku-4-5-20251001':   { tier: 'C', tags: ['fast', 'paid'],                   best_for: ['language lab', 'support role'],               maxTemp: 1.0, recommendedMax: 1.0 },
   'anthropic/claude-sonnet-4-5-20250929':  { tier: 'A', tags: ['creative', 'paid'],                best_for: ['debate', 'RPG', 'creative experiments'],       maxTemp: 1.0, recommendedMax: 1.0 },
   'anthropic/claude-opus-4-5-20251101':    { tier: 'S', tags: ['creative', 'reasoning', 'paid'],   best_for: ['flagship debate', 'complex scenarios'],        maxTemp: 1.0, recommendedMax: 1.0 },
+  'anthropic/claude-sonnet-4-6':           { tier: 'A', tags: ['creative', 'paid'],                best_for: ['debate', 'RPG', 'creative experiments'],       maxTemp: 1.0, recommendedMax: 1.0 },
+  'anthropic/claude-opus-4-6':             { tier: 'S', tags: ['creative', 'reasoning', 'paid'],   best_for: ['flagship debate', 'complex scenarios'],        maxTemp: 1.0, recommendedMax: 1.0 },
   // -- Google (max: 2.0; recommended: 1.0 default -- ai.google.dev/api/generate-content) --
   'gemini/gemini-2.5-flash':               { tier: 'A', tags: ['fast', 'free', '250 RPD'],         best_for: ['judge', 'high-volume', 'debate'],              maxTemp: 2.0, recommendedMax: 1.0 },
   'gemini/gemini-2.5-flash-lite':          { tier: 'C', tags: ['fastest', 'free', '1000 RPD'],     best_for: ['budget batches', 'quick tests'],               maxTemp: 2.0, recommendedMax: 1.0 },

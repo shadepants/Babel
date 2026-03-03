@@ -1,37 +1,40 @@
-# Babel &mdash; Session 44 Handoff
+# Babel &mdash; Session 45 Handoff
 
 **Last Updated:** 2026-03-03
 **Agent:** Claude Sonnet 4.6
 
 ## What Changed This Session
 
-### Features Shipped
-- [x] **Provider-aware temperature validation** (`modelMeta.ts`, `AgentSlotsPanel.tsx`, `Theater.tsx`)
-  - `ModelMeta` interface extended with `maxTemp` + `recommendedMax` fields
-  - Slider `max` prop now dynamic per model (Anthropic hard caps at 1.0; all others 2.0)
-  - Clamp applied on model switch so temp never exceeds new provider cap
-  - Three hint states: provider cap warning (amber), recommended range (dim), above-recommended (amber)
-  - Theater Compare panel gets same treatment + submit guard blocks out-of-range requests
-  - Commits: `c6dfd6b` (validation) + `20a5e32` (recommended range hints)
+### Bugs Fixed (commit 11a89d5)
 
-### Bug Fixed
-- [x] **relay_engine.py None crash** (cf25d85) &mdash; `list(cfg.hidden_goals)` crashed when `hidden_goals=None` (Pydantic default). Fixed all three: `initial_history`, `hidden_goals`, `vocabulary_seed` with `or []` guard. Found during Spec 005 smoke test.
+- [x] **Radar chart always returned null** (`server/db.py`)
+  - `get_model_radar_stats` built and normalized a 2-entry `entries` list across ~120 lines, then fell off the end without a `return` statement
+  - Every call to `GET /api/experiments/{id}/radar` returned `{"models": null}`
+  - Analytics radar chart was silently empty for ALL experiments, forever
+  - Fix: added `return entries` at line 1599
 
-### Spec 005 Smoke Test PASSED
-All three verification checkpoints confirmed live:
-1. **Gallery badge** &mdash; `&#x2718; REFUTED` displayed on experiment card &#x2705;
-2. **Theater hypothesis panel** &mdash; verdict + reasoning shown on experiment completion &#x2705;
-3. **Analytics hypothesis card** &mdash; `// HYPOTHESIS` section with REFUTED + reasoning &#x2705;
+- [x] **Theater failed-experiment DB fallback never triggered** (`ui/src/hooks/useTheaterData.ts`)
+  - Status guard checked `exp.status === 'error'` but DB enum only has `'failed'`
+  - Failed experiments opened Theater with empty turns/scores/vocab (no DB fallback loaded)
+  - Fix: changed `'error'` to `'failed'`
+
+### Bug Audit
+The HANDOFF-described "turns: 0 API bug" was investigated thoroughly:
+- `GET /api/experiments/{id}` returns experiment metadata only &mdash; no `turns` field exists or was ever in `ExperimentRecord`; `rounds_completed` is always written atomically
+- `GET /api/experiments/{id}/turns` uses a direct `SELECT * FROM turns WHERE experiment_id = ?` &mdash; nothing wrong
+- The HANDOFF description was the radar returning `null` (manifesting as empty/zero charts)
 
 ## Verification Status
-- Provider-aware temp: visually confirmed in AgentSlotsPanel (Anthropic max=1, Gemini max=2)
-- Spec 005: live experiment `0705fca818b7` (Gemini Flash Lite vs Gemini Flash, Debate Club) ran to completion &mdash; hypothesis REFUTED with reasoning from judge
-- All commits pushed to origin/master (branch tip: `cf25d85`)
 
-## Known Issue (discovered this session)
-`GET /api/experiments/{id}` returns `turns: []` even when turns exist in DB (Analytics reads them correctly via a separate query). Likely a serialization or join bug in `routers/experiments.py`. Not investigated yet.
+| Check | Status | Notes |
+|-------|--------|-------|
+| `GET /api/experiments/0705fca818b7/radar` | PASSED | Returns `{"models": [...]}` with 2 entries, normalized 0-1 |
+| TypeScript compile (`tsc --noEmit`) | PASSED | No errors |
+| Backend startup | PASSED | No errors on uvicorn start |
+| Frontend startup | PASSED | No Vite errors |
 
 ## Next Steps
-1. **Investigate turns: 0 bug** &mdash; check `GET /api/experiments/{id}` response vs DB content for a completed experiment; compare with the query Analytics uses
-2. **New specs** &mdash; run `/spec` to design 021+; model registry deep dive was also queued
-3. **git commit temp files** &mdash; use `win_write` MCP tool going forward (PowerShell `Out-File` adds BOM)
+
+1. **Model registry deep dive** (~45 min) &mdash; audit `MODEL_REGISTRY` in `config.py` against `modelMeta.ts`; check for models in one but not the other, verify `maxTemp`/`recommendedMax` accuracy, ensure display names match `get_display_name()`
+2. **Spec 021+ design** (~1 hr) &mdash; run `/spec` to draft next feature; candidates: vocabulary evolution visualization, multi-round scoring trends, experiment tagging/search in Gallery
+3. **Playwright smoke test update** (~30 min) &mdash; add coverage for temp UX provider cap hint + hypothesis outcome badge in Gallery

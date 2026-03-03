@@ -1,6 +1,6 @@
 &#xFEFF;# Babel &mdash; AI-to-AI Conversation Arena
 
-**Last Updated:** 2026-03-03 (session 44 complete &mdash; Spec 005 smoke test + temp UX)
+**Last Updated:** 2026-03-03 (session 45 complete &mdash; radar fix + bug audit)
 
 ## 1. Goal
 A standalone shareable web app where AI models talk to each other in real-time &mdash; co-inventing languages, debating ideas, writing stories, and evolving shared intelligence. Watch it happen live in the browser.
@@ -40,13 +40,15 @@ See `docs/CHANGELOG.md` for full history.
 - [x] **fix relay_engine None bug** &mdash; `list(cfg.hidden_goals or [])` / `initial_history` / `vocabulary_seed` &mdash; prevented crash on any experiment omitting optional fields (cf25d85)
 - [x] **Spec 005 E2E smoke test PASSED** &mdash; Gallery &#x2718; REFUTED badge + Theater hypothesis panel + Analytics hypothesis card all verified live
 
-### Known Issue (session 44)
-- `GET /api/experiments/{id}` returns `turns: []` (0) even when 8 turns exist &mdash; Analytics reads from a different query and shows correctly. Likely a DB join or serialization bug in the experiments endpoint.
+### Session 45 &mdash; Bug Audit + Radar Fix (SHIPPED + VERIFIED)
+- [x] **radar always null** &mdash; `get_model_radar_stats` (db.py) built + normalized entries list but never returned it; `return entries` added; verified live: endpoint now returns proper 0-1 normalized model data (11a89d5)
+- [x] **Theater failed-experiment fix** &mdash; `useTheaterData` checked `exp.status === 'error'` but DB enum uses `'failed'`; failed experiments now load turns/scores/vocab as DB fallbacks (11a89d5)
+- [x] **"turns: 0 API bug" resolved** &mdash; thorough audit found no turns serialization bug; the HANDOFF description referred to the radar returning null for all experiments
 
 ### Next Priorities (ordered)
-- [ ] **Investigate turns: 0 API bug** &mdash; `/api/experiments/{id}` not returning turns array (Analytics shows correct count)
-- [ ] **Spec 021+** &mdash; new specs TBD (run `/spec` to draft next feature)
 - [ ] **Model registry deep dive** &mdash; audit MODEL_REGISTRY vs modelMeta.ts for gaps/mismatches
+- [ ] **Spec 021+** &mdash; new specs TBD (run `/spec` to draft; candidates: vocab evolution viz, multi-round scoring trends, experiment tagging/search)
+- [ ] **Playwright smoke test update** &mdash; add coverage for temp UX + hypothesis outcome badge
 
 ## 4. Roadmap &mdash; Playground Specs
 
@@ -62,21 +64,23 @@ See `docs/CHANGELOG.md` for full history.
 
 **Build order (MCDA-ranked):** 019 &#x2705; &rarr; 018 &#x2705; &rarr; 017 &#x2705; &rarr; 020 &#x2705; &rarr; 014 &#x2705; &rarr; 005 &#x2705; &rarr; 006 &#x2705; &rarr; next: 021+
 
-## 5. Architecture (v44.0)
+## 5. Architecture (v45.0)
 ```
 server/
   config.py             RelayConfig WIRED [s42]; JUDGE_MODEL from .env [s42]
   relay_engine.py       run_relay(relay_config=RelayConfig); or [] guards [s44]
   audit_engine.py       uses RelayConfig() [s42]
   tournament_engine.py  uses RelayConfig() [s42]
+  db.py                 get_model_radar_stats return entries fix [s45]
   routers/
     relay.py            POST /compare (spec-006) [s43]; hypothesis in RelayStartRequest [s42]
     experiments.py      GET /{id}/comparison (spec-006) [s43]
     replication.py      GET /replication-groups + GET /replication-groups/:id [s39]
-  db.py                 comparison_group columns + helpers [s43]; hypothesis [s42]
 ui/src/
   lib/
     modelMeta.ts        maxTemp + recommendedMax per model; getMaxTemp/getRecommendedMax [s44]
+  hooks/
+    useTheaterData.ts   failed-status fix: 'error' -> 'failed' [s45]
   pages/
     Compare.tsx         /compare/:experimentId page [s43] (NEW)
     Theater.tsx         Compare button + panel [s43]; temp max/guard [s44]

@@ -1,4 +1,4 @@
-﻿"""SQLite database for Babel experiments, turns, and vocabulary.
+"""SQLite database for Babel experiments, turns, and vocabulary.
 
 Uses aiosqlite for async access with WAL mode for concurrent reads
 while the relay engine writes. All foreign keys are enforced.
@@ -1595,6 +1595,8 @@ class Database:
                 for e in entries:
                     e[axis] = round((e[raw_key] - min_val) / span, 3)
                     del e[raw_key]
+
+        return entries
 
     # -- Personas -------------------------------------------------------------
 

@@ -116,7 +116,7 @@ export function useTheaterData(
           dbVocab: [],
         }
 
-        if (exp.status === 'completed' || exp.status === 'stopped' || exp.status === 'error') {
+        if (exp.status === 'completed' || exp.status === 'stopped' || exp.status === 'failed') {
           // Kick off all four parallel fetches; accumulate results into state
           const fetchTurns = api.getExperimentTurns(matchId)
             .then(({ turns }) => turns.map((r) => ({
